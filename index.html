@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LogStream 50K — Zero-Jank Virtualized Terminal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Stream Controls -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-glyph" aria-hidden="true">▣</span>
+        <div class="brand-text">
+          <h1>LOGSTREAM_50K</h1>
+          <span class="brand-sub">SRE OBSERVABILITY CONSOLE</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <!-- Compact Canvas Error-Rate Sparkline -->
+        <div class="sparkline-wrap" title="Live ERROR logs per second (last 30s)">
+          <div class="sparkline-meta">
+            <span class="sparkline-label">ERR/s</span>
+            <span class="sparkline-val" id="sparkline-val">0</span>
+          </div>
+          <canvas id="error-sparkline" width="112" height="26" aria-label="Live error rate sparkline"></canvas>
+        </div>
+
+        <div class="stream-badge" id="stream-status-badge" data-state="live" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="stream-status-label">LIVE · 25/s</span>
+        </div>
+
+        <button
+          type="button"
+          id="btn-toggle-stream"
+          class="btn btn-primary"
+          aria-pressed="false"
+          title="Pause or resume live log stream (Shortcut: P)"
+        >
+          <span class="btn-icon" id="toggle-icon" aria-hidden="true">⏸</span>
+          <span id="toggle-label">Pause Stream</span>
+          <kbd class="kbd-hint">P</kbd>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Telemetry / Stats Bar -->
+    <section class="stats-bar" aria-label="Live log stream statistics">
+      <div class="stat-card">
+        <span class="stat-label">TOTAL LOGS</span>
+        <span class="stat-value" id="stat-total">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">FILTERED COUNT</span>
+        <span class="stat-value" id="stat-filtered">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">ACTIVE DOM NODES</span>
+        <div class="stat-value-group">
+          <span class="stat-value" id="stat-dom-nodes">0</span>
+          <span class="stat-cap" id="stat-dom-cap">/ 60 MAX</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">VISIBLE WINDOW</span>
+        <span class="stat-value stat-muted" id="stat-window">0 – 0</span>
+      </div>
+    </section>
+
+    <!-- Filter & Search Toolbar (Checkpoint 2) -->
+    <section class="controls-bar" aria-label="Log filtering and search">
+      <div class="level-filters" role="group" aria-label="Filter by severity level">
+        <button type="button" class="level-pill" data-level="INFO" aria-pressed="true">INFO</button>
+        <button type="button" class="level-pill" data-level="WARN" aria-pressed="true">WARN</button>
+        <button type="button" class="level-pill" data-level="ERROR" aria-pressed="true">ERROR</button>
+        <button type="button" class="level-pill" data-level="DEBUG" aria-pressed="true">DEBUG</button>
+      </div>
+
+      <div class="search-group">
+        <div class="search-input-wrap" id="search-input-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="Search logs... (Press /)"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search logs by keyword or regex"
+          />
+          <button
+            type="button"
+            id="btn-regex"
+            class="btn-inline"
+            aria-pressed="false"
+            title="Toggle Regular Expression search"
+          >
+            .*
+          </button>
+          <button
+            type="button"
+            id="btn-clear-search"
+            class="btn-inline btn-clear"
+            aria-label="Clear search"
+            hidden
+          >
+            ×
+          </button>
+        </div>
+
+        <span class="match-counter" id="match-counter" aria-live="polite">0 matches</span>
+
+        <div class="match-nav" role="group" aria-label="Match navigation">
+          <button
+            type="button"
+            id="btn-prev-match"
+            class="btn btn-icon-only"
+            disabled
+            title="Previous Match (Shift+Enter)"
+            aria-label="Previous Match"
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            id="btn-next-match"
+            class="btn btn-icon-only"
+            disabled
+            title="Next Match (Enter)"
+            aria-label="Next Match"
+          >
+            ↓
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Terminal Viewport -->
+    <main class="terminal-shell">
+      <div class="terminal-columns" aria-hidden="true">
+        <span class="col-idx">#</span>
+        <span class="col-time">TIMESTAMP</span>
+        <span class="col-level">LEVEL</span>
+        <span class="col-service">SERVICE</span>
+        <span class="col-msg">MESSAGE</span>
+      </div>
+
+      <div
+        id="log-scroller"
+        class="log-scroller"
+        tabindex="0"
+        role="log"
+        aria-label="Virtualized server log stream"
+        aria-live="off"
+      >
+        <div id="log-spacer" class="log-spacer">
+          <div id="log-pool" class="log-pool"></div>
+        </div>
+      </div>
+
+      <!-- Floating Frosted-Glass Jump to Latest Pill -->
+      <button
+        type="button"
+        id="btn-jump-latest"
+        class="jump-latest-pill"
+        hidden
+        aria-label="Jump to latest logs and resume auto-scroll"
+      >
+        <span aria-hidden="true">↓</span>
+        <span>Jump to Latest</span>
+      </button>
+    </main>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
