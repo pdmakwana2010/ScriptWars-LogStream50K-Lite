@@ -48,4 +48,5 @@ We pre-allocate a **fixed pool of 60 recycled DOM nodes** (`CONFIG.MAX_DOM_NODES
 ![Checkpoint 2 — Filters Sticky Auto-Scroll](./assets/checkpoint-2-filter.png)
 ![Checkpoint 2 — Filters Sticky Auto-Scroll](./assets/checkpoint-2-search.png)
 
-## Live vercel demo
+# Live Demo on Vercel:
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-ff5e1a?style=for-the-badge&logo=vercel)](https://scriptwars-logstream50k-lite.vercel.app)
